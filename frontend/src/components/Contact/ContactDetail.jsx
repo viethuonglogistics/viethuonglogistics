@@ -65,6 +65,12 @@ const BRANCHES = [
 const VN_GEOJSON_URL =
   'https://raw.githubusercontent.com/wmgeolab/geoBoundaries/main/releaseData/gbOpen/VNM/ADM0/geoBoundaries-VNM-ADM0.geojson'
 
+// Đọc CARTO API key từ biến môi trường VITE_CARTO_API_KEY (tránh hardcode key trong source code)
+const CARTO_API_KEY = (import.meta.env.VITE_CARTO_API_KEY || '').trim()
+const CARTO_TILE_URL = CARTO_API_KEY
+  ? `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(CARTO_API_KEY)}`
+  : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+
 export default function ContactDetail() {
   const mapRef = useRef(null)
   const leafletMap = useRef(null)
@@ -132,10 +138,10 @@ export default function ContactDetail() {
         keyboard: false,
       })
 
-      window.L.tileLayer(
-        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        { attribution: '© OpenStreetMap © CARTO', maxZoom: 19 }
-      ).addTo(map)
+      window.L.tileLayer(CARTO_TILE_URL, {
+        attribution: '© OpenStreetMap contributors, © CARTO',
+        maxZoom: 19,
+      }).addTo(map)
 
       // GeoJSON Việt Nam border
       fetch(VN_GEOJSON_URL)
